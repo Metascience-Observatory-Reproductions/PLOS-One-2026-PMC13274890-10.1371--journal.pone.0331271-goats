@@ -1,4 +1,4 @@
-# PMC13274890: the S1 File dataset (137 goats)
+# Reproducing data in "Phenotypic characterization of Landim and Pafúri goat populations in Southern Mozambique based on morpho-structural traits and zoometric indices" with a random number generator
 
 **Paper.** Culhe D. T., Matola M. F., Muatareque E., et al. "Phenotypic characterization of
 Landim and Pafúri goat populations in Southern Mozambique based on morpho-structural traits and
@@ -142,16 +142,9 @@ reproduction.
 - **Table 5.** The zoometric index means by sex in Table 5 have not yet been compared with the
   dataset's index columns.
 
-## How it was found
-
-The `rngdetect` screen of supplementary spreadsheets in the PMC Open Access corpus flagged it
-(2026-11-09).
-- It reported 14 tier-1 hits, one per morphometric column per breed, all `np.random.seed(42)`
-  `normal`, with up to 576 bits of excess evidence.
-- The categorical columns and Table 4/Table 3 parameters were then worked out by hand.
-
 ## Status
 
+- Found with `rngdetect` version 0.1.0 (PMC Open Access supplementary-spreadsheet screen, 2026-11-09).
 - The authors and the journal have not been contacted.
 - A reproduced dataset shows that the published values equal a generator's output. It does not
   show who produced them or why. The Data Availability statement and the S1 caption present the
@@ -169,18 +162,9 @@ scripts are self-contained (NumPy, and MATLAB/GNU Octave or R where the authors 
 that language), so you do not need to trust any detection tool: run them and compare the output
 with the published values.
 
-**How it was found.** The case comes from the `rngdetect` screen of the supplementary spreadsheets in the PMC Open Access subset.
-- **Index.** The screen indexes the output streams of common generators (NumPy legacy and
-  `default_rng`, R, MATLAB, Stata, Python `random`) for 1,104 seeds that people actually type.
-- **Search.** It looks for columns that equal `a + b × stream` within rounding, at any stream
-  position.
-- **Threshold.** A column is reported only when the chance of an accidental match is below
-  2^−36 per column. That threshold already accounts for the size of the search.
-- **Calibration.** 1,104 random 63-bit seeds that nobody would type gave no hits on the pilot.
-
-The match was then replayed independently and reviewed against the paper's text. The scripts
+The match was replayed independently and reviewed against the paper's text. The scripts
 and this write-up were prepared with AI assistance (Claude); `replay.py` fails unless every
-published cell is reproduced, and CI reruns it on every push.
+published cell is reproduced.
 
 **Reading it.** A reproduced column shows that the published numbers equal a generator's
 output. It does not show how they got there. There can be innocent explanations, such as a
@@ -197,7 +181,7 @@ unexplained.
 | `replay.py` | regenerates the values with NumPy and compares every cell; exits non-zero on any mismatch |
 | `replay.m` / `replay.R` | the same recipe in MATLAB/Octave or R |
 | `checks.py` | internal-consistency checks that need no generator |
-| `compare.csv` | published vs regenerated values, written by `replay.py` |
+| `compare.csv` | published value, generated value (the generator's exact output) and diff (published − generated), written by `replay.py` |
 | `sources/` | downloaded papers and data for local reference; not committed (see `.gitignore`) |
 
 ## Run
@@ -205,3 +189,5 @@ unexplained.
     pip install -r requirements.txt
     python replay.py
     python checks.py
+
+**Funding stated** (Funding Statement). "The author(s) received no specific funding for this work."

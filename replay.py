@@ -37,9 +37,11 @@ TABLE4 = {
 
 np.random.seed(42)
 gen = {b: {} for b in N}
+raw = {b: {} for b in N}   # exact draws, before rounding to 2 decimals
 for breed in ("Landim", "Pafúri"):
     for trait, (mean, sd) in zip(TRAITS, TABLE4[breed]):
-        gen[breed][trait] = [f"{v:.2f}" for v in np.random.normal(mean, sd, N[breed])]   # draws 0-958
+        raw[breed][trait] = np.random.normal(mean, sd, N[breed])                          # draws 0-958
+        gen[breed][trait] = [f"{v:.2f}" for v in raw[breed][trait]]
 
 # categorical columns, in the order they take draws from the stream (draws 0-898 of the
 # uniform stream that follows the normals). p: Table 3 percentages, except coat colour (see README).
@@ -66,7 +68,7 @@ for breed, col, options, p in CATEGORICAL:
 rows = list(csv.DictReader(open(HERE / "s1_file.csv", encoding="utf-8")))
 by_breed = {b: [r for r in rows if r["Breed"] == b] for b in N}
 
-out, tally = [], {}
+out, tally, oks = [], {}, []
 for breed in N:
     for i, r in enumerate(by_breed[breed]):
         for col, vals in gen[breed].items():
@@ -75,8 +77,13 @@ for breed in N:
             k = tally.setdefault(kind, [0, 0])
             k[0] += ok
             k[1] += 1
-            out.append({"animal": r["Animal_ID"], "column": col, "published": r[col], "generated": vals[i],
-                        "match": "yes" if ok else "NO"})
+            if col in TRAITS:
+                g, d = float(raw[breed][col][i]), float(r[col]) - float(raw[breed][col][i])
+                gs, ds = repr(g), ("0" if d == 0 else f"{d:.2e}")
+            else:
+                gs, ds = vals[i], ""        # categorical: compared as text
+            out.append({"animal": r["Animal_ID"], "column": col, "published": r[col], "generated": gs, "diff": ds})
+            oks.append(ok)
 
 with open(HERE / "compare.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, list(out[0]))
@@ -84,7 +91,7 @@ with open(HERE / "compare.csv", "w", newline="", encoding="utf-8") as f:
     w.writerows(out)
 
 for breed in N:
-    print(f"{breed}: " + ", ".join(f"{c} {sum(o['match'] == 'yes' for o in out if o['column'] == c and o['animal'][0] == breed[0])}/{N[breed]}"
+    print(f"{breed}: " + ", ".join(f"{c} {sum(k for o, k in zip(out, oks) if o['column'] == c and o['animal'][0] == breed[0])}/{N[breed]}"
                                    for c in gen[breed]))
 for kind, (ok, n) in tally.items():
     print(f"{kind}: {ok} of {n} cells reproduced")
