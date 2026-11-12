@@ -172,6 +172,40 @@ placeholder table left in by mistake, a disclosed simulation we missed, or undis
 anonymisation. The sections above state what the paper says about the values and what is still
 unexplained.
 
+<!-- rngdetect-kit:start -->
+## Generator details
+
+Every block the `rngdetect` screen matched in this paper, with the call that regenerates it.
+`rngdetect_replay_kit/` replays each block in a fresh session and checks it cell by cell against the
+published values (`published_values.csv` gives each value's sheet and cell). The kit is
+written automatically from the screen's fits and covers only those blocks; the sections above
+cover the rest of the reproduction.
+
+| block | where | Python (NumPy) | MATLAB / R | stream positions | values reproduced |
+|---|---|---|---|---|---|
+| F1B1 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Head_Length_cm' | `np.random.seed(42)`, then `np.random.normal(17.3, 0.65, 77)` | — | 0–76 | 77 of 77 |
+| F1B2 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Head_Width_cm' | `np.random.seed(42)`, then `np.random.normal(11.1, 0.57, 154)` | — | 77–153 | 77 of 77 |
+| F1B3 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Ear_Length_cm' | `np.random.seed(42)`, then `np.random.normal(13.1, 0.52, 231)` | — | 154–230 | 77 of 77 |
+| F1B4 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Horn_Length_cm' | `np.random.seed(42)`, then `np.random.normal(19.2, 0.83, 308)` | — | 231–307 | 77 of 77 |
+| F1B5 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Withers_Height_cm' | `np.random.seed(42)`, then `np.random.normal(58.7, 1.2, 385)` | — | 308–384 | 77 of 77 |
+| F1B6 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Thoracic_Perimeter_cm' | `np.random.seed(42)`, then `np.random.normal(66.9, 1.25, 462)` | — | 385–461 | 77 of 77 |
+| F1B7 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Body_Length_cm' | `np.random.seed(42)`, then `np.random.normal(67.3, 1.73, 539)` | — | 462–538 | 77 of 77 |
+| F1B8 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Horn_Length_cm' | `np.random.seed(42)`, then `np.random.normal(19, 0.8, 779)` | — | 718–778 | 61 of 61 |
+| F1B9 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Head_Length_cm' | `np.random.seed(42)`, then `np.random.normal(17.4, 0.75, 599)` | — | 539–598 | 60 of 60 |
+| F1B10 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Head_Width_cm' | `np.random.seed(42)`, then `np.random.normal(11.2, 0.59, 659)` | — | 599–658 | 60 of 60 |
+| F1B11 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Ear_Length_cm' | `np.random.seed(42)`, then `np.random.normal(13.2, 0.49, 719)` | — | 659–718 | 60 of 60 |
+| F1B12 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Withers_Height_cm' | `np.random.seed(42)`, then `np.random.normal(58.5, 1.66, 839)` | — | 779–838 | 60 of 60 |
+| F1B13 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Thoracic_Perimeter_cm' | `np.random.seed(42)`, then `np.random.normal(67.2, 2.27, 899)` | — | 839–898 | 60 of 60 |
+| F1B14 | pone.0331271.s001.xlsx [Morphometric_Data], column 'Body_Length_cm' | `np.random.seed(42)`, then `np.random.normal(67.1, 6.11, 959)` | — | 899–958 | 60 of 60 |
+
+- **Stream positions** are 0-based draws after seeding. A block starting at position *k* takes
+  the values that follow the first *k* draws; the code draws through the block's last position
+  and keeps the block's slice (see `replay.py`).
+- **Consecutive blocks.** Blocks under one seed whose positions follow on from each other are
+  consistent with one run of the generator drawing them in order.
+- **Normal draws** count standard-normal values (NumPy's legacy polar method, generated in pairs).
+<!-- rngdetect-kit:end -->
+
 ## Files
 
 | file | contents |
@@ -183,11 +217,13 @@ unexplained.
 | `checks.py` | internal-consistency checks that need no generator |
 | `compare.csv` | published value, generated value (the generator's exact output) and diff (published − generated), written by `replay.py` |
 | `sources/` | downloaded papers and data for local reference; not committed (see `.gitignore`) |
+| `rngdetect_replay_kit/` | the `rngdetect` replay kit: `published_values.csv` (each matched value with its sheet and cell), `replay.py`, and the `compare.csv` they write |
 
 ## Run
 
     pip install -r requirements.txt
     python replay.py
     python checks.py
+    cd rngdetect_replay_kit && python replay.py
 
 **Funding stated** (Funding Statement). "The author(s) received no specific funding for this work."
