@@ -25,13 +25,49 @@ Findings discussed in this README file are presented for informational purposes 
 The dataset is reproduced exactly, all **1,858 cells**, by NumPy's legacy generator with seed 42:
 
 ```python
-np.random.seed(42)
-for breed, n in (("Landim", 77), ("Pafúri", 60)):
-    for mean, sd in TABLE4[breed]:                      # the 7 traits, in column order
-        column = np.round(np.random.normal(mean, sd, n), 2)
-# then, continuing the same stream, 13 categorical columns-by-breed:
-coat = np.random.choice(["Spotted/Mixed", "Brown", "Black", "White"], 77, p=[0.32, 0.29, 0.24, 0.15])
-...                                                      # full list in replay.py
+import numpy as np
+
+N = {"Landim": 77, "Pafúri": 60}                       # goats per breed (L001-L077, P001-P060)
+TRAITS = ["Head_Length_cm", "Head_Width_cm", "Ear_Length_cm", "Horn_Length_cm",
+          "Withers_Height_cm", "Thoracic_Perimeter_cm", "Body_Length_cm"]
+TABLE4 = {                                              # (mean, sd) per trait, Table 4 female values
+    "Landim": [(17.3, 0.65), (11.1, 0.57), (13.1, 0.52), (19.2, 0.83), (58.7, 1.20), (66.9, 1.25), (67.3, 1.73)],
+    "Pafúri": [(17.4, 0.75), (11.2, 0.59), (13.2, 0.49), (19.0, 0.80), (58.5, 1.66), (67.2, 2.27), (67.1, 6.11)],
+}
+COAT = ["Spotted/Mixed", "Brown", "Black", "White"]
+# Categorical columns in the order they draw from the stream: (breed, column, options, p)
+CATEGORICAL = [
+    ("Landim", "Coat_Colour", COAT, [0.32, 0.29, 0.24, 0.15]),
+    ("Pafúri", "Coat_Colour", COAT, [0.30, 0.30, 0.20, 0.20]),
+    ("Landim", "Facial_Profile", ["Convex", "Concave"], [0.579, 0.421]),
+    ("Pafúri", "Beard_Presence", ["Yes", "No"], [0.367, 0.633]),
+    ("Landim", "Beard_Presence", ["Yes", "No"], [0.24, 0.76]),
+    ("Landim", "Horn_Shape", ["Straight", "Spiral", "Curved"], [0.368, 0.316, 0.316]),
+    ("Landim", "Horn_Orientation", ["Curved backward", "Curved upward", "Lateral"], [0.368, 0.368, 0.263]),
+    ("Pafúri", "Horn_Shape", ["Spiral", "Curved"], [0.824, 0.176]),
+    ("Pafúri", "Horn_Orientation", ["Lateral", "Curved backward"], [0.824, 0.176]),
+    ("Landim", "Hair_Type", ["Short", "Medium", "Long"], [0.70, 0.25, 0.05]),
+    ("Pafúri", "Hair_Type", ["Short", "Medium", "Long"], [0.60, 0.30, 0.10]),
+    ("Landim", "Apparent_Weight", ["Heavy", "Intermediate", "Light"], [0.22, 0.50, 0.28]),
+    ("Pafúri", "Apparent_Weight", ["Heavy", "Intermediate", "Light"], [0.38, 0.47, 0.15]),
+]
+
+np.random.seed(42)                                      # seed once; every draw below continues one stream
+data = {breed: {} for breed in N}
+
+# Seven morphometric columns per breed: Landim draws 0-538, then Pafúri draws 539-958
+for breed in ("Landim", "Pafúri"):
+    for trait, (mean, sd) in zip(TRAITS, TABLE4[breed]):
+        data[breed][trait] = np.round(np.random.normal(mean, sd, N[breed]), 2)
+
+# Thirteen categorical columns-by-breed, continuing the same stream (draws 0-898 of the uniforms)
+for breed, column, options, p in CATEGORICAL:
+    p = np.array(p) / np.sum(p)                         # Table 3 percentages can sum to 99.9 or 100.1
+    data[breed][column] = np.random.choice(options, N[breed], p=p)
+
+for breed in N:                                         # print every generated column
+    for column, values in data[breed].items():
+        print(breed, column, list(values))
 ```
 
 - **Measurements: 959 of 959 cells.** All seven morphometric columns of both breeds are
