@@ -178,6 +178,103 @@ Values are mean ± SD (cm); p is a one-way ANOVA between breeds.
 - Head length and horn length share the printed p = 0.856, but their recomputed p-values are 0.164
   and 0.191.
 
+The p-values also fail a check that needs neither the dataset nor the generator. A t-test (or
+one-way ANOVA) on Table 4's own female means, SDs and group sizes (74 and 57) cannot give four of
+the seven printed p-values, even allowing each printed mean to be off by up to 0.05 from rounding:
+
+| Trait | p (paper) | p from Table 4's own mean, SD, n | attainable range given rounding |
+|---|---|---|---|
+| Head_Length_cm | 0.856 | 0.416 | 0.105–1.000 |
+| Head_Width_cm | 0.894 | 0.329 | 0.052–1.000 |
+| Ear_Length_cm | 0.900 | 0.265 | 0.027–1.000 |
+| Horn_Length_cm | 0.856 | 0.167 | 0.039–0.489 (paper outside range) |
+| Withers_Height_cm | 0.946 | 0.425 | 0.232–0.690 (paper outside range) |
+| Thoracic_Perimeter_cm | 0.924 | 0.337 | 0.201–0.522 (paper outside range) |
+| Body_Length_cm | 0.972 | 0.789 | 0.688–0.894 (paper outside range) |
+
+Caveat: the significant thoracic perimeter difference holds under the Methods' female-only
+analysis. A two-way breed × sex ANOVA with Type III sums of squares, which keeps the 6 males,
+gives p = 0.19.
+
+## Table 5 vs the dataset
+
+Zoometric indices computed from the S1 measurements with the Table 1 formulas (the workbook's own
+index columns give the same values), against Table 5 (`python table3_table5_compare.py`).
+p-values are one-way ANOVAs between breeds on females only; **bold** marks a significant
+difference where the paper reports none.
+
+**Females** (Landim n = 74, Pafúri n = 57):
+
+| Index (formula) | Landim: paper | Landim: SI | Pafúri: paper | Pafúri: SI | p: paper | p: SI |
+|---|---|---|---|---|---|---|
+| Body (BL/TP) | 99.5 ± 3.16 | 100.2 ± 3.45 | 99.7 ± 9.73 | 99.4 ± 9.21 | 0.829 | 0.451 |
+| Cephalic (HW/HL) | 64.1 ± 4.09 | 64.2 ± 3.63 | 64.1 ± 4.37 | 64.8 ± 4.36 | 1.000 | 0.423 |
+| Thoracic (TP/WH)¹ | 114.1 ± 4.72 | 113.7 ± 3.24 | 114.8 ± 5.39 | 115.9 ± 5.17 | 0.532 | **0.003** |
+| Proportionality (WH/BL) | 87.7 ± 2.86 | 87.9 ± 2.80 | 87.2 ± 8.33 | 87.6 ± 8.19 | 0.691 | 0.816 |
+| Lateral body (BL/HW) | 6.1 ± 0.37 | 6.07 ± 0.33 | 6.0 ± 0.34 | 6.00 ± 0.57 | 0.174 | 0.385 |
+| Anamorphosis (TP²/WH) | 76.4 ± 4.28 | 76.1 ± 3.49 | 78.3 ± 5.56 | 78.9 ± 5.83 | 0.108 | **0.001** |
+| Pelvic (HW/HL)² | 64.1 ± 3.89 | 64.2 ± 3.63 | 64.1 ± 4.18 | 64.8 ± 4.36 | 0.948 | 0.423 |
+| Dactyl-thoracic (HW/TP) | 16.5 ± 1.11 | 16.5 ± 0.80 | 16.4 ± 1.09 | 16.6 ± 1.15 | 0.606 | 0.755 |
+| Dactyl-costal (HW/BL) | 16.4 ± 1.10 | 16.5 ± 0.92 | 16.2 ± 1.04 | 16.8 ± 1.58 | 0.392 | 0.193 |
+| Transverse pelvic (HW/WH) | 18.9 ± 1.39 | 18.8 ± 1.00 | 18.9 ± 1.34 | 19.2 ± 1.30 | 0.778 | **0.042** |
+| Longitudinal pelvic (HL/WH) | 29.4 ± 2.02 | 29.3 ± 1.12 | 29.7 ± 2.08 | 29.7 ± 1.41 | 0.396 | 0.079 |
+
+¹ Table 1 defines the thoracic index as WH/TP × 100, and the workbook computes it that way
+(≈ 88). Table 5's values (≈ 114) correspond to the inverse, TP/WH × 100, which is shown here.
+With WH/TP the dataset's p-value is 0.004.
+² Table 1 gives the pelvic index the same formula as the cephalic index, so the two are identical
+in the dataset. Table 5 prints different values and p-values for them (0.948 vs 1.000).
+
+**Males** (n = 3 per breed in the dataset):
+
+| Index | Landim: paper | Landim: SI | Pafúri: paper | Pafúri: SI |
+|---|---|---|---|---|
+| Body | 99.9 ± 2.28 | 99.9 ± 3.59 | 99.8 ± 9.80 | 102.7 ± 1.50 |
+| Cephalic | 64.6 ± 3.59 | 65.7 ± 6.25 | 63.9 ± 5.28 | 66.2 ± 0.98 |
+| Thoracic | 114.1 ± 5.62 | 117.2 ± 1.93 | 115.0 ± 5.29 | 114.8 ± 4.87 |
+| Proportionality | 89.7 ± 1.86 | 85.4 ± 1.73 | 88.2 ± 8.34 | 84.9 ± 3.48 |
+| Lateral body | 6.1 ± 0.45 | 6.06 ± 0.21 | 6.1 ± 0.41 | 6.22 ± 0.04 |
+| Anamorphosis | 77.4 ± 3.88 | 78.9 ± 3.52 | 78.5 ± 5.60 | 78.2 ± 4.47 |
+| Pelvic | 63.1 ± 4.21 | 65.7 ± 6.25 | 64.1 ± 4.20 | 66.2 ± 0.98 |
+| Dactyl-thoracic | 17.5 ± 1.17 | 16.5 ± 0.95 | 16.5 ± 1.12 | 16.5 ± 0.30 |
+| Dactyl-costal | 16.5 ± 1.20 | 16.5 ± 0.59 | 16.3 ± 1.14 | 16.1 ± 0.10 |
+| Transverse pelvic | 19.0 ± 1.42 | 19.3 ± 0.85 | 19.0 ± 1.54 | 19.0 ± 0.67 |
+| Longitudinal pelvic | 30.4 ± 2.30 | 29.5 ± 1.53 | 29.8 ± 2.18 | 28.6 ± 0.62 |
+
+- The female means are within about 1 unit of the dataset; the male means differ by up to about 4.
+- Three indices differ significantly between breeds in the dataset (thoracic p = 0.003,
+  anamorphosis p = 0.001, transverse pelvic p = 0.042). The paper reports 0.532, 0.108 and 0.778
+  and states that no index differed significantly.
+- Even from Table 5's own female means, SDs and n, the anamorphosis index gives p = 0.022–0.038
+  (allowing for rounding), not 0.108, and the thoracic index gives 0.37–0.50, not 0.532. The other
+  nine printed p-values are attainable from the table's own numbers.
+- Several printed male SDs are close to the female SDs (Pafúri body index 9.80 vs 9.73,
+  proportionality 8.34 vs 8.33), while the dataset's three males give 1.50 and 3.48.
+
+## Table 3 vs the dataset
+
+Percentage of animals per breed in the S1 File against Table 3 (`python table3_table5_compare.py`):
+
+| Trait | Landim: paper | Landim: SI | Pafúri: paper | Pafúri: SI |
+|---|---|---|---|---|
+| Facial profile, convex | 57.9 | 54.5 | 100 | 100.0 |
+| Beard present | 24 | 24.7 | 36.7 | 26.7 |
+| Horn shape: straight / spiral / curved | 36.8 / 31.6 / 31.6 | 37.7 / 31.2 / 31.2 | 0 / 82.4 / 17.6 | 0.0 / 85.0 / 15.0 |
+| Horn orientation: backward / upward / lateral | 36.8 / 36.8 / 26.3 | 40.3 / 35.1 / 24.7 | 17.6 / 0 / 82.4 | 20.0 / 0.0 / 80.0 |
+| Hair: short / medium / long | 70 / 25 / 5 | 68.8 / 27.3 / 3.9 | 60 / 30 / 10 | 65.0 / 26.7 / 8.3 |
+| Apparent weight: heavy / intermediate / light | 22 / 50 / 28 | 26.0 / 46.8 / 27.3 | 38 / 47 / 15 | 26.7 / 51.7 / 21.7 |
+| Coat pattern: uniform / spotted³ | 75 / 25 | 62.3 / 37.7 | 75 / 25 | 71.7 / 28.3 |
+| Ears: erect / pendulous | 100 / 0 | 100.0 / 0.0 | 0 / 100 | 0.0 / 100.0 |
+
+³ The dataset records coat colour, not pattern; "spotted" is `Spotted/Mixed` and "uniform" is
+every other colour.
+
+- Only the constant rows (100 % / 0 %) match exactly. The rest scatter around Table 3, as expected
+  if Table 3's percentages were the probabilities passed to `np.random.choice` (see *Finding*).
+- Several printed percentages cannot be counts out of 77 or 60 animals: Landim horn and facial
+  profile values (36.8 / 31.6 / 26.3, 57.9 / 42.1) are counts out of 19, Pafúri horn values (82.4 / 17.6) out of
+  17, and Landim head size and shape (28.0 / 42.7 / 29.3, 34.7 / 41.3 / 24.0) out of 75.
+
 ## Can R reproduce it?
 
 **Not through ordinary R code.** `r_native_search.R` tries `set.seed(seed); rnorm(...)` under
@@ -217,8 +314,8 @@ reproduction.
 - **Table 3 traits that are not in the dataset.** Head size and shape, horn size, ear size and
   position, dorsal line and limb type appear only as percentages in Table 3. The S1 File has no
   per-animal data for them.
-- **Table 5.** The zoometric index means by sex in Table 5 have not yet been compared with the
-  dataset's index columns.
+- **Table 5.** Its values match neither the generator's inputs nor the dataset (see *Table 5
+  vs the dataset*). Where they came from is not known.
 
 ## Status
 
@@ -293,6 +390,7 @@ cover the rest of the reproduction.
 | `replay.py` | regenerates the values with NumPy and compares every cell; exits non-zero on any mismatch |
 | `replay.m` / `replay.R` | the same recipe in MATLAB/Octave or R |
 | `checks.py` | internal-consistency checks that need no generator |
+| `table3_table5_compare.py` | Tables 3 and 5 vs the same statistics recomputed from the dataset; prints the tables in this README |
 | `table4_compare.py` | Table 4 vs the same statistics recomputed from the dataset and from the generator; prints the table in this README |
 | `compare.csv` | published value, generated value (the generator's exact output) and diff (published − generated), written by `replay.py` |
 | `sources/` | downloaded papers and data for local reference; not committed (see `.gitignore`) |
@@ -304,6 +402,7 @@ cover the rest of the reproduction.
     python replay.py
     python checks.py
     python table4_compare.py
+    python table3_table5_compare.py
     cd rngdetect_replay_kit && python replay.py
 
 **Funding stated** (Funding Statement). "The author(s) received no specific funding for this work."

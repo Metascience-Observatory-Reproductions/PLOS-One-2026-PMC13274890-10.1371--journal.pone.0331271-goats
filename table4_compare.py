@@ -48,3 +48,18 @@ for i, t in enumerate(TRAITS):
     ra, rb = rng["Landim"][t][:NF["Landim"]], rng["Pafúri"][t][:NF["Pafúri"]]
     print(f"| {t} | {lm} ± {ls:.2f} | {pm} ± {ps:.2f} | {P_PAPER[i]:.3f} | {ms(a)} | {ms(b)} | {f_oneway(a, b).pvalue:.3f} "
           f"| {ms(ra)} | {ms(rb)} | {f_oneway(ra, rb).pvalue:.3f} |")
+
+# p-values implied by Table 4's own female mean, SD and n (74, 57). Each printed mean may be off
+# by up to 0.05, so the difference between the breed means is uncertain by up to 0.1.
+from scipy.stats import ttest_ind_from_stats
+
+print("\n| Trait | p (paper) | p from Table 4's own mean, SD, n | attainable range given rounding |")
+print("|---|---|---|---|")
+for i, t in enumerate(TRAITS):
+    (lm, ls), (pm, ps) = TABLE4["Landim"][i], TABLE4["Pafúri"][i]
+    def p(d):
+        return ttest_ind_from_stats(0, ls, NF["Landim"], d, ps, NF["Pafúri"]).pvalue
+    d = abs(pm - lm)
+    lo, hi = p(d + 0.1), p(max(d - 0.1, 0))
+    flag = "" if lo <= P_PAPER[i] <= hi else " (paper outside range)"
+    print(f"| {t} | {P_PAPER[i]:.3f} | {p(d):.3f} | {lo:.3f}–{hi:.3f}{flag} |")
