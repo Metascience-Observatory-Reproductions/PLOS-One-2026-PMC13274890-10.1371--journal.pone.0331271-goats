@@ -27,47 +27,53 @@ The dataset is reproduced exactly, all **1,858 cells**, by NumPy's legacy genera
 ```python
 import numpy as np
 
-N = {"Landim": 77, "Pafúri": 60}                       # goats per breed (L001-L077, P001-P060)
-TRAITS = ["Head_Length_cm", "Head_Width_cm", "Ear_Length_cm", "Horn_Length_cm",
-          "Withers_Height_cm", "Thoracic_Perimeter_cm", "Body_Length_cm"]
-TABLE4 = {                                              # (mean, sd) per trait, Table 4 female values
-    "Landim": [(17.3, 0.65), (11.1, 0.57), (13.1, 0.52), (19.2, 0.83), (58.7, 1.20), (66.9, 1.25), (67.3, 1.73)],
-    "Pafúri": [(17.4, 0.75), (11.2, 0.59), (13.2, 0.49), (19.0, 0.80), (58.5, 1.66), (67.2, 2.27), (67.1, 6.11)],
-}
+# Block names rXcY refer to the S1 sheet "Morphometric_Data":
+#   r1 = Landim, 77 goats, spreadsheet rows 2-78 (L001-L077)
+#   r2 = Pafúri, 60 goats, spreadsheet rows 79-138 (P001-P060)
+#   c1-c7  = Head_Length, Head_Width, Ear_Length, Horn_Length, Withers_Height, Thoracic_Perimeter, Body_Length
+#   c8-c15 = Coat_Colour, Facial_Profile, Ear_Type, Beard_Presence, Horn_Shape, Horn_Orientation, Hair_Type, Apparent_Weight
+
+def choice(options, n, p):                               # np.random.choice with p rescaled to sum to 1
+    return np.random.choice(options, n, p=np.array(p) / sum(p))   # (Table 3 rows can sum to 99.9 or 100.1)
+
+np.random.seed(42)                                       # one seed for the whole stream
+
+# Measurements: normal(mean, SD) with the mean ± SD printed in Table 4, rounded to 2 decimals
+r1c1 = np.round(np.random.normal(17.3, 0.65, 77), 2)     # Landim  "Head_Length_cm"
+r1c2 = np.round(np.random.normal(11.1, 0.57, 77), 2)     # Landim  "Head_Width_cm"
+r1c3 = np.round(np.random.normal(13.1, 0.52, 77), 2)     # Landim  "Ear_Length_cm"
+r1c4 = np.round(np.random.normal(19.2, 0.83, 77), 2)     # Landim  "Horn_Length_cm"
+r1c5 = np.round(np.random.normal(58.7, 1.20, 77), 2)     # Landim  "Withers_Height_cm"
+r1c6 = np.round(np.random.normal(66.9, 1.25, 77), 2)     # Landim  "Thoracic_Perimeter_cm"
+r1c7 = np.round(np.random.normal(67.3, 1.73, 77), 2)     # Landim  "Body_Length_cm"
+r2c1 = np.round(np.random.normal(17.4, 0.75, 60), 2)     # Pafúri  "Head_Length_cm"
+r2c2 = np.round(np.random.normal(11.2, 0.59, 60), 2)     # Pafúri  "Head_Width_cm"
+r2c3 = np.round(np.random.normal(13.2, 0.49, 60), 2)     # Pafúri  "Ear_Length_cm"
+r2c4 = np.round(np.random.normal(19.0, 0.80, 60), 2)     # Pafúri  "Horn_Length_cm"
+r2c5 = np.round(np.random.normal(58.5, 1.66, 60), 2)     # Pafúri  "Withers_Height_cm"
+r2c6 = np.round(np.random.normal(67.2, 2.27, 60), 2)     # Pafúri  "Thoracic_Perimeter_cm"
+r2c7 = np.round(np.random.normal(67.1, 6.11, 60), 2)     # Pafúri  "Body_Length_cm"
+
+# Qualitative traits, continuing the same stream: p = Table 3 percentages (coat colour: inferred).
+# c10 (Ear_Type) and r2c9 (Pafúri Facial_Profile) are constant and take no draws.
 COAT = ["Spotted/Mixed", "Brown", "Black", "White"]
-# Categorical columns in the order they draw from the stream: (breed, column, options, p)
-CATEGORICAL = [
-    ("Landim", "Coat_Colour", COAT, [0.32, 0.29, 0.24, 0.15]),
-    ("Pafúri", "Coat_Colour", COAT, [0.30, 0.30, 0.20, 0.20]),
-    ("Landim", "Facial_Profile", ["Convex", "Concave"], [0.579, 0.421]),
-    ("Pafúri", "Beard_Presence", ["Yes", "No"], [0.367, 0.633]),
-    ("Landim", "Beard_Presence", ["Yes", "No"], [0.24, 0.76]),
-    ("Landim", "Horn_Shape", ["Straight", "Spiral", "Curved"], [0.368, 0.316, 0.316]),
-    ("Landim", "Horn_Orientation", ["Curved backward", "Curved upward", "Lateral"], [0.368, 0.368, 0.263]),
-    ("Pafúri", "Horn_Shape", ["Spiral", "Curved"], [0.824, 0.176]),
-    ("Pafúri", "Horn_Orientation", ["Lateral", "Curved backward"], [0.824, 0.176]),
-    ("Landim", "Hair_Type", ["Short", "Medium", "Long"], [0.70, 0.25, 0.05]),
-    ("Pafúri", "Hair_Type", ["Short", "Medium", "Long"], [0.60, 0.30, 0.10]),
-    ("Landim", "Apparent_Weight", ["Heavy", "Intermediate", "Light"], [0.22, 0.50, 0.28]),
-    ("Pafúri", "Apparent_Weight", ["Heavy", "Intermediate", "Light"], [0.38, 0.47, 0.15]),
-]
+r1c8  = choice(COAT, 77, [0.32, 0.29, 0.24, 0.15])                                           # Landim  "Coat_Colour"
+r2c8  = choice(COAT, 60, [0.30, 0.30, 0.20, 0.20])                                           # Pafúri  "Coat_Colour"
+r1c9  = choice(["Convex", "Concave"], 77, [0.579, 0.421])                                    # Landim  "Facial_Profile"
+r2c11 = choice(["Yes", "No"], 60, [0.367, 0.633])                                            # Pafúri  "Beard_Presence"
+r1c11 = choice(["Yes", "No"], 77, [0.24, 0.76])                                              # Landim  "Beard_Presence"
+r1c12 = choice(["Straight", "Spiral", "Curved"], 77, [0.368, 0.316, 0.316])                  # Landim  "Horn_Shape"
+r1c13 = choice(["Curved backward", "Curved upward", "Lateral"], 77, [0.368, 0.368, 0.263])   # Landim  "Horn_Orientation"
+r2c12 = choice(["Spiral", "Curved"], 60, [0.824, 0.176])                                     # Pafúri  "Horn_Shape"
+r2c13 = choice(["Lateral", "Curved backward"], 60, [0.824, 0.176])                           # Pafúri  "Horn_Orientation"
+r1c14 = choice(["Short", "Medium", "Long"], 77, [0.70, 0.25, 0.05])                          # Landim  "Hair_Type"
+r2c14 = choice(["Short", "Medium", "Long"], 60, [0.60, 0.30, 0.10])                          # Pafúri  "Hair_Type"
+r1c15 = choice(["Heavy", "Intermediate", "Light"], 77, [0.22, 0.50, 0.28])                   # Landim  "Apparent_Weight"
+r2c15 = choice(["Heavy", "Intermediate", "Light"], 60, [0.38, 0.47, 0.15])                   # Pafúri  "Apparent_Weight"
 
-np.random.seed(42)                                      # seed once; every draw below continues one stream
-data = {breed: {} for breed in N}
-
-# Seven morphometric columns per breed: Landim draws 0-538, then Pafúri draws 539-958
-for breed in ("Landim", "Pafúri"):
-    for trait, (mean, sd) in zip(TRAITS, TABLE4[breed]):
-        data[breed][trait] = np.round(np.random.normal(mean, sd, N[breed]), 2)
-
-# Thirteen categorical columns-by-breed, continuing the same stream (draws 0-898 of the uniforms)
-for breed, column, options, p in CATEGORICAL:
-    p = np.array(p) / np.sum(p)                         # Table 3 percentages can sum to 99.9 or 100.1
-    data[breed][column] = np.random.choice(options, N[breed], p=p)
-
-for breed in N:                                         # print every generated column
-    for column, values in data[breed].items():
-        print(breed, column, list(values))
+for name, block in list(globals().items()):              # print every generated block
+    if name[0] == "r" and name[1:2].isdigit():
+        print(name, block.tolist())
 ```
 
 - **Measurements: 959 of 959 cells.** All seven morphometric columns of both breeds are
@@ -76,8 +82,8 @@ for breed in N:                                         # print every generated 
   - Each column is `normal(mean, sd, n)`. The `(mean, sd)` pairs are the female "mean ± SD"
     values printed in the paper's **Table 4**. For example, Landim head length is 17.3 ± 0.65 and
     Pafúri body length is 67.1 ± 6.11.
-  - The 14 columns are consecutive blocks of one stream: Landim takes draws 0–538 and Pafúri
-    draws 539–958, in spreadsheet column order.
+  - The 14 blocks (`r1c1`–`r1c7`, then `r2c1`–`r2c7`) are consecutive pieces of one stream:
+    Landim takes draws 0–538 and Pafúri draws 539–958, in spreadsheet column order.
 - **Qualitative traits: 899 of 899 cells.** These are coat colour, facial profile, beard, horn
   shape, horn orientation, hair type and apparent weight.
   - Every column that varies within a breed is a `np.random.choice(..., p=...)` block drawn from
@@ -123,7 +129,8 @@ cell and exits non-zero on any mismatch; `replay.py` also writes `compare.csv`:
 2. **The published p-values do not follow from the dataset.**
    - Table 4 reports p = 0.856–0.972 for every trait.
    - A one-way ANOVA on the dataset's females gives p = 0.001 for thoracic perimeter,
-     0.062 for head width, and 0.16–0.78 for the rest.
+     0.062 for head width, and 0.16–0.78 for the rest (full table in *Table 4 vs the dataset vs
+     the generator* below).
 3. **Table 2's coat-colour counts disagree with the dataset.**
    - Landim, Table 2: black 18, brown 21, white 12, spotted 19.
    - Landim, dataset: black 21, brown 21, white 6, spotted 29.
@@ -139,6 +146,37 @@ cell and exits non-zero on any mismatch; `replay.py` also writes `compare.csv`:
    - No cannon or rump measurement appears in the Methods or the dataset.
 5. **The paper says the analysis was done in R, but R's own generators do not produce the data.**
    The Methods say RStudio 2023.06.1 with `aov()` and `car::leveneTest()`. See the next section.
+
+## Table 4 vs the dataset vs the generator
+
+Table 4 (females only) next to the same statistics recomputed two ways (`python table4_compare.py`):
+
+- **S1 File**: the 74 Landim and 57 Pafúri females in `s1_file.csv`.
+- **RNG**: `np.random.seed(42)` then `np.random.normal(mean, sd, n)` with Table 4's own mean and SD,
+  in the stream order of `replay.py`. The females are the first 74 and 57 draws of each breed (the
+  last three animals of each breed are the males). The unrounded draws are used.
+
+Values are mean ± SD (cm); p is a one-way ANOVA between breeds.
+
+| Trait | Table 4 Landim | Table 4 Pafúri | p (paper) | S1 File Landim | S1 File Pafúri | p (S1 File) | RNG Landim | RNG Pafúri | p (RNG) |
+|---|---|---|---|---|---|---|---|---|---|
+| Head_Length_cm | 17.3 ± 0.65 | 17.4 ± 0.75 | 0.856 | 17.25 ± 0.60 | 17.41 ± 0.73 | 0.164 | 17.25 ± 0.60 | 17.41 ± 0.73 | 0.166 |
+| Head_Width_cm | 11.1 ± 0.57 | 11.2 ± 0.59 | 0.894 | 11.07 ± 0.53 | 11.26 ± 0.68 | 0.062 | 11.07 ± 0.53 | 11.26 ± 0.68 | 0.063 |
+| Ear_Length_cm | 13.1 ± 0.52 | 13.2 ± 0.49 | 0.900 | 13.18 ± 0.53 | 13.16 ± 0.50 | 0.781 | 13.18 ± 0.53 | 13.16 ± 0.50 | 0.785 |
+| Horn_Length_cm | 19.2 ± 0.83 | 19.0 ± 0.80 | 0.856 | 19.20 ± 0.85 | 19.00 ± 0.83 | 0.191 | 19.20 ± 0.85 | 19.00 ± 0.83 | 0.190 |
+| Withers_Height_cm | 58.7 ± 1.20 | 58.5 ± 1.66 | 0.946 | 58.85 ± 0.99 | 58.63 ± 1.43 | 0.315 | 58.85 ± 0.98 | 58.63 ± 1.43 | 0.316 |
+| Thoracic_Perimeter_cm | 66.9 ± 1.25 | 67.2 ± 2.27 | 0.924 | 66.89 ± 1.31 | 67.93 ± 2.15 | 0.001 | 66.89 ± 1.31 | 67.93 ± 2.16 | 0.001 |
+| Body_Length_cm | 67.3 ± 1.73 | 67.1 ± 6.11 | 0.972 | 67.02 ± 1.74 | 67.43 ± 5.85 | 0.570 | 67.02 ± 1.74 | 67.43 ± 5.85 | 0.570 |
+
+- The two recomputed columns agree with each other to rounding (the dataset is the generator's
+  output rounded to 2 decimals, so p differs only in the third decimal).
+- Neither agrees with Table 4. The printed mean ± SD is the recipe's parameter, the recomputed
+  value is what the recipe produces from a finite sample.
+- Table 4's p-values (0.856–0.972) are all larger than the recomputed ones. Thoracic perimeter is
+  significantly different between breeds (p = 0.001) in both the dataset and the generator, against
+  p = 0.924 printed. Head width is borderline (0.062).
+- Head length and horn length share the printed p = 0.856, but their recomputed p-values are 0.164
+  and 0.191.
 
 ## Can R reproduce it?
 
@@ -255,6 +293,7 @@ cover the rest of the reproduction.
 | `replay.py` | regenerates the values with NumPy and compares every cell; exits non-zero on any mismatch |
 | `replay.m` / `replay.R` | the same recipe in MATLAB/Octave or R |
 | `checks.py` | internal-consistency checks that need no generator |
+| `table4_compare.py` | Table 4 vs the same statistics recomputed from the dataset and from the generator; prints the table in this README |
 | `compare.csv` | published value, generated value (the generator's exact output) and diff (published − generated), written by `replay.py` |
 | `sources/` | downloaded papers and data for local reference; not committed (see `.gitignore`) |
 | `rngdetect_replay_kit/` | the `rngdetect` replay kit: `published_values.csv` (each matched value with its sheet and cell), `replay.py`, and the `compare.csv` they write |
@@ -264,6 +303,7 @@ cover the rest of the reproduction.
     pip install -r requirements.txt
     python replay.py
     python checks.py
+    python table4_compare.py
     cd rngdetect_replay_kit && python replay.py
 
 **Funding stated** (Funding Statement). "The author(s) received no specific funding for this work."
